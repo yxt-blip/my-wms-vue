@@ -6,7 +6,7 @@ const store = useWmsStore()
 const keyword = ref('')
 const category = ref('')
 
-const categories = ['原材料', '半成品', '成品', '备件']
+const categories = computed(() => unref(store.categories) ?? [])
 const rows = computed(() => unref(store.inventory) ?? [])
 
 async function search() {
@@ -21,6 +21,7 @@ function reset() {
 
 onMounted(() => {
   void store.loadInventory()
+  void store.loadCategories()
 })
 
 watch([keyword, category], () => {

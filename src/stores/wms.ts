@@ -36,6 +36,7 @@ export const useWmsStore = defineStore('wms', () => {
   const dispatchTasks = ref<DispatchTask[]>([])
   const apiDocs = ref<ApiDocItem[]>(getApiDocumentation())
   const trends = ref<DashboardTrendPoint[]>(getProgressTrends())
+  const categories = ref<string[]>([])
   const loading = ref(false)
 
   const lowInventoryCount = computed(() => inventory.value.filter((item) => item.status === '低库存').length)
@@ -47,10 +48,21 @@ export const useWmsStore = defineStore('wms', () => {
       const data = await getDashboard()
       dashboard.value = data
       trends.value = data?.trends ?? trends.value
+      categories.value = (data?.categories ?? []).map((c) => c.name)
     } catch (e) {
       console.error('loadDashboard failed', e)
     } finally {
       loading.value = false
+    }
+  }
+
+  async function loadCategories() {
+    try {
+      const data = await getDashboard()
+      categories.value = (data?.categories ?? []).map((c) => c.name)
+    } catch (e) {
+      console.error('loadCategories failed', e)
+      categories.value = []
     }
   }
 
@@ -130,11 +142,13 @@ export const useWmsStore = defineStore('wms', () => {
     dispatchTasks,
     apiDocs,
     trends,
+    categories,
     loading,
     lowInventoryCount,
     totalInventory,
     loadDashboard,
     loadInventory,
+    loadCategories,
     loadInboundOrders,
     addInboundOrder,
     loadOutboundOrders,
