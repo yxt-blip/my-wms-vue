@@ -33,14 +33,16 @@ export interface InventoryItem {
   sku: string
   name: string
   category: string
-  warehouse: string
-  location: string
+  warehouse?: string
+  location?: string
+  locationId?: number
   batchNo: string
   quantity: number
-  unit: string
-  safetyStock: number
+  unit?: string
+  safetyStock?: number
   status: '正常' | '低库存' | '冻结'
-  lastUpdate: string
+  lastUpdate?: string
+  createdAt?: string
 }
 
 export interface InboundOrder {
@@ -59,10 +61,12 @@ export interface OutboundOrder {
   id: number
   orderNo: string
   customer: string
-  priority: '高' | '中' | '低'
+  priority?: '高' | '中' | '低'
+  type?: '销售出库' | '调拨出库' | '其他出库'
+  destination?: string
   quantity: number
   status: OrderStatus
-  shippingAt: string
+  shippingAt?: string
   operator: string
   createdAt: string
 }
@@ -101,4 +105,58 @@ export interface ApiDocItem {
   method: 'GET' | 'POST' | 'PUT' | 'DELETE'
   path: string
   description: string
+}
+
+// Auth related types
+export interface User {
+  id: number
+  username: string
+  fullName: string
+  email: string
+}
+
+export interface LoginCredentials {
+  username: string
+  password: string
+}
+
+export interface AuthResponse {
+  token: string
+  expiresAt: string
+  user: User
+}
+
+export interface ApiResponse<T> {
+  code: number
+  message?: string
+  data: T
+}
+
+export interface PageInfo {
+  page: number
+  size: number
+  totalElements: number
+  totalPages: number
+}
+
+export interface AuditLog {
+  id: number
+  userId: number
+  username: string
+  action: string
+  resourceType: string
+  resourceId: string
+  ip: string
+  userAgent: string
+  createdAt: string
+}
+
+export interface AuditLogQuery {
+  action?: string
+  username?: string
+  from?: string
+  to?: string
+  page?: number
+  size?: number
+  sort?: string
 }

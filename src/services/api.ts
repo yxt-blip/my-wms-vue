@@ -12,11 +12,16 @@ import {
 } from './mockData'
 import type {
   ApiDocItem,
+  AuditLog,
+  AuditLogQuery,
+  AuthResponse,
   DashboardTrendPoint,
   DispatchTask,
   InboundOrder,
   InventoryItem,
+  LoginCredentials,
   OutboundOrder,
+  PageInfo,
   TraceRecord,
   WarehouseLocation,
   WarehouseOverview,
@@ -27,7 +32,16 @@ const http = axios.create({
   timeout: 10000,
 })
 
-const useMockApi = import.meta.env.VITE_USE_MOCK_API === 'true'
+const useMockApi = false
+
+// Add Authorization header to requests
+http.interceptors.request.use((config) => {
+  const token = localStorage.getItem('wms_token')
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  return config
+})
 
 // 添加全局错误处理
 http.interceptors.response.use(
@@ -158,3 +172,49 @@ export function getApiDocumentation(): ApiDocItem[] {
 export function getProgressTrends(): DashboardTrendPoint[] {
   return clone(dashboardMock.trends)
 }
+
+// Auth API
+export async function login(credentials: LoginCredentials): Promise<AuthResponse> {
+  if (useMockApi) {
+    // Mock login response
+    if (credentials.username === 'admin' && credentials.password === 'admin123') {
+      return delay({
+        token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwidXNlcm5hbWUiOiJhZG1pbiIsImlhdCI6MTcxNDExMzAwMH0.mock_jwt_token',
+        expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(),
+        user: {
+          id: 1,
+          username: 'admin',
+          fullName: 'Administrator',
+          email: 'admin@example.com',
+        },
+      })
+    } else {
+      return Promise.reject(new Error('Invalid credentials'))
+    }
+  }
+  const { data } = await http.post<AuthResponse>('/auth/login', credentials)
+  return data
+}
+
+export async function logout(): Promise<void> {
+  if (useMockApi) {
+    return delay(undefined)
+  }
+  await http.post('/auth/logout')
+}
+
+export async function getAuditLogs(params?: AuditLogQuery): Promise<{ data: AuditLog[]; page: PageInfo | null }> {
+  if (useMockApi) {
+    return delay({
+      data: [],
+      page: { page: 0, size: params?.size ?? 20, totalElements: 0, totalPages: 0 },
+    })
+  }
+
+  const response = await http.get<AuditLog[]>('/wms/audit-logs', { params })
+  return {
+    data: response.data,
+    page: ((response as any).__page as PageInfo | null) ?? null,
+  }
+}
+

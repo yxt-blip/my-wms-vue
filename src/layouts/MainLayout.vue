@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
+import { ElMessage } from 'element-plus'
 import {
   Box,
   DataAnalysis,
@@ -10,10 +11,14 @@ import {
   Search,
   Shop,
   TrendCharts,
+  SwitchButton,
+  User,
 } from '@element-plus/icons-vue'
+import { useAuthStore } from '@/stores/auth'
 
 const router = useRouter()
 const route = useRoute()
+const authStore = useAuthStore()
 
 const menus = [
   { path: '/dashboard', title: '仓储总览', icon: TrendCharts },
@@ -23,6 +28,7 @@ const menus = [
   { path: '/locations', title: '库位管理', icon: Postcard },
   { path: '/traceability', title: '质量追溯', icon: Search },
   { path: '/dispatch', title: '作业调度', icon: DataAnalysis },
+  { path: '/audit-logs', title: '用户行为日志', icon: Document },
   { path: '/api-docs', title: 'API文档', icon: Document },
 ]
 
@@ -30,6 +36,16 @@ const activeMenu = computed(() => route.path)
 
 function go(path: string) {
   router.push(path)
+}
+
+async function handleLogout() {
+  try {
+    await authStore.logout()
+    ElMessage.success('已登出')
+    router.push('/login')
+  } catch (error) {
+    ElMessage.error('登出失败')
+  }
 }
 </script>
 
@@ -58,10 +74,27 @@ function go(path: string) {
           <h1 class="layout-header__title">WMS 仓储作业控制台</h1>
           <p class="layout-header__desc">统一管理库存、入出库、库位、追溯与调度任务。</p>
         </div>
-        <!-- <div class="layout-header__actions">
-          <el-tag type="success" effect="light">RESTful API Ready</el-tag>
-          <el-tag type="info" effect="light">Mock / API 可切换</el-tag>
-        </div> -->
+        <div class="layout-header__actions">
+          <el-dropdown trigger="click" @command="handleLogout">
+            <div class="user-info">
+              <el-icon><User /></el-icon>
+              <span class="username">{{ authStore.user?.fullName || authStore.user?.username || '用户' }}</span>
+            </div>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item>
+                  <el-icon><User /></el-icon>
+                  <span>{{ authStore.user?.username }} ({{ authStore.user?.email }})</span>
+                </el-dropdown-item>
+                <el-divider style="margin: 8px 0" />
+                <el-dropdown-item command="logout">
+                  <el-icon><SwitchButton /></el-icon>
+                  <span>登出</span>
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+        </div>
       </el-header>
 
       <el-main class="layout-main">
@@ -156,6 +189,28 @@ function go(path: string) {
   gap: 8px;
   flex-wrap: wrap;
   justify-content: flex-end;
+  align-items: center;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgba(96, 165, 250, 0.1);
+  cursor: pointer;
+  transition: all 0.3s;
+  color: #333;
+}
+
+.user-info:hover {
+  background: rgba(96, 165, 250, 0.2);
+}
+
+.username {
+  font-size: 14px;
+  font-weight: 500;
 }
 
 .layout-main {
