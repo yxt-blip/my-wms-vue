@@ -81,6 +81,18 @@ export interface WarehouseLocation {
   status: '空闲' | '占用' | '预留'
 }
 
+// New Location type matching backend /api/wms/locations
+export interface Location {
+  id?: number
+  locationCode: string
+  zone: string
+  capacity: number
+  used: number
+  status: 'AVAILABLE' | 'OCCUPIED' | 'RESERVED' | 'UNAVAILABLE' | string
+  lastInventoryAt?: string
+  createdAt?: string
+}
+
 export interface TraceRecord {
   id: number
   batchNo: string

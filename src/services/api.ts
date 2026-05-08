@@ -24,6 +24,7 @@ import type {
   PageInfo,
   TraceRecord,
   WarehouseLocation,
+  Location,
   WarehouseOverview,
 } from '@/types/wms'
 
@@ -86,7 +87,8 @@ export async function getInventory(params?: { keyword?: string; category?: strin
     const keyword = params?.keyword?.trim().toLowerCase() ?? ''
     const category = params?.category?.trim() ?? ''
     const filtered = inventoryMock.filter((item) => {
-      const keywordMatch = !keyword || [item.sku, item.name, item.batchNo, item.location].some((field) => field.toLowerCase().includes(keyword))
+      const keywordMatch =
+        !keyword || [item.sku, item.name, item.batchNo, item.location].some((field) => field?.toLowerCase().includes(keyword) ?? false)
       const categoryMatch = !category || item.category === category
       return keywordMatch && categoryMatch
     })
@@ -96,9 +98,55 @@ export async function getInventory(params?: { keyword?: string; category?: strin
   return data
 }
 
+export async function listInventory(params?: {
+  keyword?: string
+  category?: string
+  page?: number
+  size?: number
+  sort?: string
+}): Promise<{ data: InventoryItem[]; page: PageInfo | null }> {
+  const response = await http.get<InventoryItem[]>('/wms/inventory', { params })
+  return {
+    data: response.data,
+    page: ((response as any).__page as PageInfo | null) ?? null,
+  }
+}
+
+export async function getInventoryById(id: number): Promise<InventoryItem> {
+  const { data } = await http.get<InventoryItem>(`/wms/inventory/${id}`)
+  return data
+}
+
+export async function createInventory(payload: Partial<InventoryItem>): Promise<InventoryItem> {
+  const { data } = await http.post<InventoryItem>('/wms/inventory', payload)
+  return data
+}
+
+export async function updateInventory(id: number, payload: Partial<InventoryItem>): Promise<InventoryItem> {
+  const { data } = await http.put<InventoryItem>(`/wms/inventory/${id}`, payload)
+  return data
+}
+
+export async function deleteInventory(id: number): Promise<void> {
+  await http.delete(`/wms/inventory/${id}`)
+}
+
 export async function getInboundOrders(): Promise<InboundOrder[]> {
   if (useMockApi) return delay(inboundMock)
   const { data } = await http.get<InboundOrder[]>('/wms/inbound-orders')
+  return data
+}
+
+export async function listInboundOrders(params?: { page?: number; size?: number; sort?: string }): Promise<{ data: InboundOrder[]; page: PageInfo | null }> {
+  const response = await http.get<InboundOrder[]>('/wms/inbound-orders', { params })
+  return {
+    data: response.data,
+    page: ((response as any).__page as PageInfo | null) ?? null,
+  }
+}
+
+export async function getInboundOrderById(id: number): Promise<InboundOrder> {
+  const { data } = await http.get<InboundOrder>(`/wms/inbound-orders/${id}`)
   return data
 }
 
@@ -120,9 +168,31 @@ export async function createInboundOrder(payload: Partial<InboundOrder>): Promis
   return data
 }
 
+export async function updateInboundOrder(id: number, payload: Partial<InboundOrder>): Promise<InboundOrder> {
+  const { data } = await http.put<InboundOrder>(`/wms/inbound-orders/${id}`, payload)
+  return data
+}
+
+export async function deleteInboundOrder(id: number): Promise<void> {
+  await http.delete(`/wms/inbound-orders/${id}`)
+}
+
 export async function getOutboundOrders(): Promise<OutboundOrder[]> {
   if (useMockApi) return delay(outboundMock)
   const { data } = await http.get<OutboundOrder[]>('/wms/outbound-orders')
+  return data
+}
+
+export async function listOutboundOrders(params?: { page?: number; size?: number; sort?: string }): Promise<{ data: OutboundOrder[]; page: PageInfo | null }> {
+  const response = await http.get<OutboundOrder[]>('/wms/outbound-orders', { params })
+  return {
+    data: response.data,
+    page: ((response as any).__page as PageInfo | null) ?? null,
+  }
+}
+
+export async function getOutboundOrderById(id: number): Promise<OutboundOrder> {
+  const { data } = await http.get<OutboundOrder>(`/wms/outbound-orders/${id}`)
   return data
 }
 
@@ -144,10 +214,46 @@ export async function createOutboundOrder(payload: Partial<OutboundOrder>): Prom
   return data
 }
 
+export async function updateOutboundOrder(id: number, payload: Partial<OutboundOrder>): Promise<OutboundOrder> {
+  const { data } = await http.put<OutboundOrder>(`/wms/outbound-orders/${id}`, payload)
+  return data
+}
+
+export async function deleteOutboundOrder(id: number): Promise<void> {
+  await http.delete(`/wms/outbound-orders/${id}`)
+}
+
 export async function getLocations(): Promise<WarehouseLocation[]> {
   if (useMockApi) return delay(locationsMock)
   const { data } = await http.get<WarehouseLocation[]>('/wms/locations')
   return data
+}
+
+export async function listLocations(params?: { keyword?: string; zone?: string; page?: number; size?: number; sort?: string }): Promise<{ data: Location[]; page: PageInfo | null }> {
+  const response = await http.get<Location[]>('/wms/locations', { params })
+  return {
+    data: response.data,
+    page: ((response as any).__page as PageInfo | null) ?? null,
+  }
+}
+
+export async function getLocationById(id: number): Promise<Location> {
+  const { data } = await http.get<Location>(`/wms/locations/${id}`)
+  return data
+}
+
+export async function createLocation(payload: Partial<Location>): Promise<Location> {
+  const { data } = await http.post<Location>('/wms/locations', payload)
+  return data
+}
+
+export async function updateLocation(id: number, payload: Partial<Location>): Promise<Location> {
+  const { data } = await http.put<Location>(`/wms/locations/${id}`, payload)
+  return data
+}
+
+export async function deleteLocation(id: number): Promise<void> {
+  await http.delete(`/wms/locations/${id}`)
 }
 
 export async function getTraces(batchNo?: string): Promise<TraceRecord[]> {

@@ -151,7 +151,7 @@ onBeforeUnmount(() => {
           <div>系统说明</div>
         </template>
         <el-descriptions :column="1" border>
-          <el-descriptions-item label="API模式">RESTful 接口封装，支持 Mock 与真实后端切换</el-descriptions-item>
+          <!-- <el-descriptions-item label="API模式">RESTful 接口封装，支持 Mock 与真实后端切换</el-descriptions-item> -->
           <el-descriptions-item label="核心模块">库存、入库、出库、库位、追溯、调度</el-descriptions-item>
           <el-descriptions-item label="图表能力">ECharts 实现趋势、占比、进度三类大屏图表</el-descriptions-item>
           <el-descriptions-item label="状态管理">Pinia 统一管理仓储业务状态</el-descriptions-item>
