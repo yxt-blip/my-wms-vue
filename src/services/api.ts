@@ -271,6 +271,33 @@ export async function getDispatchTasks(): Promise<DispatchTask[]> {
   return data
 }
 
+export async function listDispatchTasks(params?: { type?: string; page?: number; size?: number; sort?: string }): Promise<{ data: DispatchTask[]; page: PageInfo | null }> {
+  const response = await http.get<DispatchTask[]>('/wms/dispatch-tasks', { params })
+  return {
+    data: response.data,
+    page: ((response as any).__page as PageInfo | null) ?? null,
+  }
+}
+
+export async function getDispatchTaskById(id: number): Promise<DispatchTask> {
+  const { data } = await http.get<DispatchTask>(`/wms/dispatch-tasks/${id}`)
+  return data
+}
+
+export async function createDispatchTask(payload: Partial<DispatchTask>): Promise<DispatchTask> {
+  const { data } = await http.post<DispatchTask>('/wms/dispatch-tasks', payload)
+  return data
+}
+
+export async function updateDispatchTask(id: number, payload: Partial<DispatchTask>): Promise<DispatchTask> {
+  const { data } = await http.put<DispatchTask>(`/wms/dispatch-tasks/${id}`, payload)
+  return data
+}
+
+export async function deleteDispatchTask(id: number): Promise<void> {
+  await http.delete(`/wms/dispatch-tasks/${id}`)
+}
+
 export function getApiDocumentation(): ApiDocItem[] {
   return clone(apiDocs)
 }

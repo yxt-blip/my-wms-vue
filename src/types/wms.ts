@@ -106,11 +106,19 @@ export interface TraceRecord {
 export interface DispatchTask {
   id: number
   taskNo: string
-  type: '上架' | '拣货' | '盘点' | '补货'
-  assignee: string
-  status: OrderStatus
-  dueAt: string
-  progress: number
+  type: 'PICK' | 'MOVE' | 'COUNT' | 'PUTAWAY' | 'REPLENISH' | '上架' | '拣货' | '盘点' | '补货' | string
+  priority?: number
+  status: 'NEW' | 'ASSIGNED' | 'IN_PROGRESS' | 'COMPLETED' | 'CANCELLED' | OrderStatus | string
+  relatedOrderNo?: string
+  locationFrom?: string
+  locationTo?: string
+  assignedTo?: string
+  createdAt?: string
+
+  // Legacy UI fields kept for backward compatibility
+  assignee?: string
+  dueAt?: string
+  progress?: number
 }
 
 export interface ApiDocItem {
