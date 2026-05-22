@@ -70,6 +70,7 @@ function handleKeyDown(e: KeyboardEvent) {
 
         <el-form-item>
           <el-checkbox v-model="rememberMe">记住我</el-checkbox>
+          <hr>
           <el-link type="primary">忘记密码?</el-link>
         </el-form-item>
 
@@ -81,7 +82,7 @@ function handleKeyDown(e: KeyboardEvent) {
       </el-form>
 
       <div class="login-footer">
-        <p class="demo-hint">演示账户: <strong>admin/admin123</strong></p>
+        <p class="demo-hint">演示账户: <strong>admin/123456</strong></p>
       </div>
     </div>
   </div>
