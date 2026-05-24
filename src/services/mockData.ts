@@ -6,6 +6,7 @@ import type {
   InboundOrder,
   InventoryItem,
   OutboundOrder,
+  StagnantItem,
   TraceRecord,
   WarehouseLocation,
   WarehouseOverview,
@@ -21,6 +22,9 @@ export const apiDocs: ApiDocItem[] = [
   { method: 'GET', path: '/api/wms/locations', description: '查询库位状态' },
   { method: 'GET', path: '/api/wms/traces/:batchNo', description: '根据批次号查询追溯链路' },
   { method: 'GET', path: '/api/wms/dispatch-tasks', description: '查询作业调度任务' },
+  { method: 'GET', path: '/api/stagnant-items', description: '查询呆滞物料列表' },
+  { method: 'GET', path: '/api/stagnant-items/export', description: '导出呆滞物料 CSV' },
+  { method: 'POST', path: '/api/stagnant-items/refresh', description: '手动触发呆滞物料检测' },
 ]
 
 const trends: DashboardTrendPoint[] = [
@@ -197,4 +201,35 @@ export const dispatchMock: DispatchTask[] = [
   { id: 2, taskNo: 'TSK-240502', type: '拣货', assignee: '陈琳', status: '待分配', dueAt: '2026-05-06 14:00', progress: 20 },
   { id: 3, taskNo: 'TSK-240503', type: '盘点', assignee: '孙凯', status: '已完成', dueAt: '2026-05-05 18:00', progress: 100 },
   { id: 4, taskNo: 'TSK-240504', type: '补货', assignee: '周雅', status: '执行中', dueAt: '2026-05-06 16:30', progress: 54 },
+]
+
+export const stagnantItemsMock: StagnantItem[] = [
+  {
+    id: 1,
+    itemId: 101,
+    sku: 'RM-24001',
+    lastInTime: '2025-11-05 09:12:00',
+    lastOutTime: '2025-10-18 15:30:00',
+    lastInvTime: '2025-10-02 10:00:00',
+    lastActivity: '2025-11-05 09:12:00',
+    daysIdle: 200,
+    status: '呆滞',
+    detectedAt: '2026-05-24 02:00:00',
+    updatedAt: '2026-05-24 02:00:00',
+    remark: '超过默认 180 天阈值，建议复核库存计划。',
+  },
+  {
+    id: 2,
+    itemId: 208,
+    sku: 'SP-55108',
+    lastInTime: '2025-12-20 11:00:00',
+    lastOutTime: '2025-12-15 16:25:00',
+    lastInvTime: '2025-12-10 09:40:00',
+    lastActivity: '2025-12-20 11:00:00',
+    daysIdle: 155,
+    status: '观察',
+    detectedAt: '2026-05-24 02:00:00',
+    updatedAt: '2026-05-24 02:00:00',
+    remark: '接近阈值，建议持续跟踪。',
+  },
 ]

@@ -8,6 +8,7 @@ import {
   inventoryMock,
   locationsMock,
   outboundMock,
+  stagnantItemsMock,
   traceMock,
 } from './mockData'
 import type {
@@ -22,6 +23,7 @@ import type {
   LoginCredentials,
   OutboundOrder,
   PageInfo,
+  StagnantItem,
   TraceRecord,
   WarehouseLocation,
   Location,
@@ -349,5 +351,38 @@ export async function getAuditLogs(params?: AuditLogQuery): Promise<{ data: Audi
     data: response.data,
     page: ((response as any).__page as PageInfo | null) ?? null,
   }
+}
+
+export async function getStagnantItems(): Promise<StagnantItem[]> {
+  if (useMockApi) return delay(stagnantItemsMock)
+  const { data } = await http.get<StagnantItem[]>('/stagnant-items')
+  return data
+}
+
+export async function refreshStagnantItems(days = 180): Promise<void> {
+  if (useMockApi) {
+    return delay(undefined)
+  }
+  await http.post('/stagnant-items/refresh', null, {
+    params: { days },
+  })
+}
+
+export async function exportStagnantItems(params?: {
+  keyword?: string
+  status?: string
+  minDays?: number
+  maxDays?: number
+  sort?: string
+}): Promise<Blob> {
+  if (useMockApi) {
+    const csv = 'sku,last_activity,days_idle,detected_at\nRM-24001,2025-11-05 09:12:00,200,2026-05-24 02:00:00\n'
+    return new Blob([csv], { type: 'text/csv;charset=utf-8' })
+  }
+  const response = await http.get('/stagnant-items/export', {
+    params,
+    responseType: 'blob',
+  })
+  return response.data
 }
 

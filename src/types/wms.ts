@@ -180,3 +180,18 @@ export interface AuditLogQuery {
   size?: number
   sort?: string
 }
+
+export interface StagnantItem {
+  id: number
+  itemId: number
+  sku: string
+  lastInTime?: string | null
+  lastOutTime?: string | null
+  lastInvTime?: string | null
+  lastActivity?: string | null
+  daysIdle: number
+  status: string
+  detectedAt?: string | null
+  updatedAt?: string | null
+  remark?: string | null
+}
